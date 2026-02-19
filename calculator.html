@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .calculator { background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); width: 400px; }
+        .display { background: #222; color: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px; text-align: right; font-size: 2em; min-height: 60px; word-wrap: break-word; }
+        .buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        button { padding: 20px; font-size: 1.2em; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; background: #f0f0f0; }
+        button:hover { background: #e0e0e0; transform: scale(1.05); }
+        button:active { transform: scale(0.95); }
+        .operator { background: #ff9500; color: #fff; }
+        .operator:hover { background: #e08500; }
+        .equals { background: #34c759; color: #fff; grid-column: span 2; }
+        .equals:hover { background: #2ab04a; }
+        .clear { background: #ff3b30; color: #fff; }
+        .clear:hover { background: #e02a20; }
+        .function { background: #007aff; color: #fff; font-size: 1em; }
+        .function:hover { background: #0062cc; }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="function" onclick="appendFunction('Math.sqrt(')">√</button>
+            <button class="function" onclick="appendFunction('Math.pow(')">x^y</button>
+            <button class="operator" onclick="append('/')">/</button>
+            <button class="function" onclick="appendFunction('Math.sin(')">sin</button>
+            
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button class="operator" onclick="append('*')">*</button>
+            <button class="function" onclick="appendFunction('Math.cos(')">cos</button>
+            
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button class="operator" onclick="append('-')">-</button>
+            <button class="function" onclick="appendFunction('Math.tan(')">tan</button>
+            
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button class="operator" onclick="append('+')">+</button>
+            <button class="function" onclick="appendFunction('Math.log(')">log</button>
+            
+            <button onclick="append('0')">0</button>
+            <button onclick="append('.')">.</button>
+            <button onclick="append('(')">(</button>
+            <button onclick="append(')')">)</button>
+            <button class="function" onclick="append('Math.PI')">π</button>
+            
+            <button class="equals" onclick="calculate()">=</button>
+            <button class="operator" onclick="backspace()">←</button>
+            <button class="function" onclick="append('Math.E')">e</button>
+            <button class="function" onclick="appendFunction('Math.abs(')">|x|</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '0';
+
+        function updateDisplay() {
+            display.textContent = currentInput;
+        }
+
+        function append(value) {
+            if (currentInput === '0' && value !== '.') currentInput = value;
+            else currentInput += value;
+            updateDisplay();
+        }
+
+        function appendFunction(func) {
+            if (currentInput === '0') currentInput = func;
+            else currentInput += func;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function backspace() {
+            currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                let result = eval(currentInput);
+                currentInput = result.toString();
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+                setTimeout(() => { currentInput = '0'; updateDisplay(); }, 1500);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') append(e.key);
+            else if (e.key === '.') append('.');
+            else if (e.key === '+') append('+');
+            else if (e.key === '-') append('-');
+            else if (e.key === '*') append('*');
+            else if (e.key === '/') append('/');
+            else if (e.key === '(') append('(');
+            else if (e.key === ')') append(')');
+            else if (e.key === 'Enter') calculate();
+            else if (e.key === 'Escape') clearDisplay();
+            else if (e.key === 'Backspace') backspace();
+            else if (e.key === 's') appendFunction('Math.sin(');
+            else if (e.key === 'c') appendFunction('Math.cos(');
+            else if (e.key === 't') appendFunction('Math.tan(');
+            else if (e.key === 'l') appendFunction('Math.log(');
+            else if (e.key === 'r') appendFunction('Math.sqrt(');
+            else if (e.key === 'p') append('Math.PI');
+        });
+    </script>
+</body>
+</html>
